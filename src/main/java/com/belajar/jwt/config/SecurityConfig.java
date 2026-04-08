@@ -9,8 +9,7 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
+
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
@@ -74,20 +73,6 @@ public class SecurityConfig {
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
-    }
-
-    // ============================================================
-    // PASSWORD ENCODER
-    // BCrypt adalah algoritma hashing yang aman untuk password
-    // Setiap password akan di-hash sebelum disimpan ke database
-    //
-    // Contoh: "password123" → "$2a$10$N9qo8uL..."
-    // ============================================================
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        // TODO: Return BCryptPasswordEncoder baru
-        // BCrypt secara otomatis menambahkan "salt" untuk keamanan ekstra
-        return new BCryptPasswordEncoder();
     }
 
     // ============================================================

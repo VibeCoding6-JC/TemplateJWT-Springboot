@@ -38,38 +38,32 @@ public class UserService implements UserDetailsService {
     // ============================================================
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        // TODO: Cari user di database dengan userRepository.findByUsername(username)
-        // Jika tidak ada, lempar: new UsernameNotFoundException("User tidak ditemukan: " + username)
+        // Cari user di database berdasarkan username
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("User tidak ditemukan: " + username));
 
-        // TODO: Setelah dapat user, kembalikan sebagai UserDetails
-        // Gunakan org.springframework.security.core.userdetails.User.builder()
-        //    .username(user.getUsername())
-        //    .password(user.getPassword())
-        //    .roles(user.getRole().replace("ROLE_", ""))  // Spring tambah ROLE_ otomatis
-        //    .build()
-        return null; // Hapus ini dan ganti dengan implementasi
+        // Kembalikan sebagai UserDetails yang dimengerti Spring Security
+        return org.springframework.security.core.userdetails.User.builder()
+                .username(user.getUsername())
+                .password(user.getPassword())
+                .roles(user.getRole().replace("ROLE_", "")) // Spring tambah ROLE_ otomatis
+                .build();
     }
 
     // ============================================================
     // REGISTER USER BARU
-    // Method ini untuk mendaftarkan user baru ke database
-    //
-    // TODO: Implementasikan logika registrasi:
-    // 1. Cek apakah username sudah ada (gunakan userRepository.existsByUsername)
-    // 2. Jika sudah ada → lempar exception atau return pesan error
-    // 3. Hash password sebelum disimpan (gunakan passwordEncoder.encode)
-    // 4. Simpan user ke database
     // ============================================================
     public User registerUser(String username, String password) {
-        // TODO: Cek apakah username sudah terdaftar
-        // Hint: userRepository.existsByUsername(username)
+        // Cek apakah username sudah terdaftar
+        if (userRepository.existsByUsername(username)) {
+            throw new RuntimeException("Username sudah terdaftar: " + username);
+        }
 
-        // TODO: Hash password (JANGAN simpan plain text!)
-        // Hint: passwordEncoder.encode(password)
+        // Hash password sebelum disimpan (JANGAN simpan plain text!)
+        String hashedPassword = passwordEncoder.encode(password);
 
-        // TODO: Buat objek User baru dan simpan ke database
-        // Hint: userRepository.save(user)
-
-        return null; // Hapus ini dan ganti dengan implementasi
+        // Buat objek User baru dan simpan ke database
+        User newUser = new User(username, hashedPassword, "ROLE_USER");
+        return userRepository.save(newUser);
     }
 }
